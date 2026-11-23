@@ -69,6 +69,20 @@ def create_entry(
             detail="Please add a title and an entry.",
         )
 
+    already_today = (
+        db.query(models.user_blogs.c.blog_id)
+        .filter(
+            models.user_blogs.c.user_id == current_user.id,
+            models.user_blogs.c.entry_date == date.today(),
+        )
+        .first()
+    )
+    if already_today is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="You have already added an entry today.",
+        )
+
     blog = models.Blog(title=title, text=text)
     db.add(blog)
     try:
@@ -167,6 +181,60 @@ def update_my_picture(
     db.commit()
     storage.delete_image(PICTURE_BUCKET, old_url)
     return {**user_data(current_user), "email": current_user.email}
+
+
+def _own_entry(db: Session, user_id: int, blog_id: int):
+    row = (
+        db.query(models.Blog, models.user_blogs.c.entry_date)
+        .join(models.user_blogs, models.Blog.id == models.user_blogs.c.blog_id)
+        .filter(
+            models.user_blogs.c.user_id == user_id,
+            models.user_blogs.c.blog_id == blog_id,
+        )
+        .first()
+    )
+    if row is None:
+        raise HTTPException(status_code=404, detail="Entry not found.")
+    return row
+
+
+@router.patch("/entries/{blog_id}")
+def edit_entry(
+    blog_id: int,
+    entry: BlogCreate,
+    current_user=Depends(get_logged_in_user),
+    db: Session = Depends(get_db),
+):
+    blog, entry_date = _own_entry(db, current_user.id, blog_id)
+    if entry_date != date.today():
+        raise HTTPException(
+            status_code=403,
+            detail="An entry can only be edited on the day it was written.",
+        )
+    title = entry.title.strip()
+    text = entry.text.strip()
+    if not title or not text:
+        raise HTTPException(status_code=422, detail="Please add a title and an entry.")
+
+    blog.title = title
+    blog.text = text
+    db.commit()
+    return {"id": blog.id, "title": blog.title, "text": blog.text}
+
+
+@router.delete("/entries/{blog_id}")
+def delete_entry(
+    blog_id: int,
+    current_user=Depends(get_logged_in_user),
+    db: Session = Depends(get_db),
+):
+    blog, _ = _own_entry(db, current_user.id, blog_id)
+    picture_url = blog.picture
+    db.execute(models.user_blogs.delete().where(models.user_blogs.c.blog_id == blog_id))
+    db.delete(blog)
+    db.commit()
+    storage.delete_image(ENTRY_BUCKET, picture_url)
+    return {"message": "Entry deleted"}
 
 
 @router.post("/entries/{blog_id}/picture")
@@ -334,4 +402,6 @@ def read_user_blog(
         "picture": blog.picture,
         "entry_date": entry_date.isoformat(),
         "user": user_data(owner),  # so the entry page needs only ONE request
+        "is_owner": owner.id == current_user.id,
+        "editable": owner.id == current_user.id and entry_date == date.today(),
     }

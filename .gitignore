@@ -12,3 +12,5 @@ dist/
 build/
 
 *.zip
+
+server.log
