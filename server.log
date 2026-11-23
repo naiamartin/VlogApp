@@ -1,0 +1,79 @@
+INFO:httpx:HTTP Request: POST https://ovvvlixflveehlbikjxu.supabase.co/storage/v1/object/user_pictures/75b90f0d03ae44fbb423ec45f722f5d3.png "HTTP/2 200 OK"
+INFO:httpx:HTTP Request: POST https://ovvvlixflveehlbikjxu.supabase.co/storage/v1/object/user_pictures/entries/2a3019a50d784e61885ee9ef0e34d2af.jpg "HTTP/2 200 OK"
+INFO:httpx:HTTP Request: POST https://ovvvlixflveehlbikjxu.supabase.co/storage/v1/object/user_pictures/ee3f36120ea84ee1859801a0e165c7d8.png "HTTP/2 200 OK"
+INFO:httpx:HTTP Request: POST https://ovvvlixflveehlbikjxu.supabase.co/storage/v1/object/user_pictures/entries/81ae3ab09a5b4b968cb4ce9f329a9ef2.webp "HTTP/2 400 Bad Request"
+ERROR:root:Supabase upload failed
+Traceback (most recent call last):
+  File "/home/naia/Downloads/vlog_app_dura/venv/lib/python3.12/site-packages/storage3/_sync/file_api.py", line 81, in _request
+    response.raise_for_status()
+  File "/home/naia/Downloads/vlog_app_dura/venv/lib/python3.12/site-packages/httpx/_models.py", line 829, in raise_for_status
+    raise HTTPStatusError(message, request=request, response=self)
+httpx.HTTPStatusError: Client error '400 Bad Request' for url 'https://ovvvlixflveehlbikjxu.supabase.co/storage/v1/object/user_pictures/entries/81ae3ab09a5b4b968cb4ce9f329a9ef2.webp'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/naia/Downloads/vlog_app_dura/backend/services/storage.py", line 40, in upload_image
+    storage.upload(
+  File "/home/naia/Downloads/vlog_app_dura/venv/lib/python3.12/site-packages/storage3/_sync/file_api.py", line 607, in upload
+    return self._upload_or_update("POST", path_parts, file, file_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/naia/Downloads/vlog_app_dura/venv/lib/python3.12/site-packages/storage3/_sync/file_api.py", line 572, in _upload_or_update
+    response = self._request(
+               ^^^^^^^^^^^^^^
+  File "/home/naia/Downloads/vlog_app_dura/venv/lib/python3.12/site-packages/storage3/_sync/file_api.py", line 85, in _request
+    raise StorageApiError(
+storage3.exceptions.StorageApiError: {'statusCode': 415, 'error': invalid_mime_type, 'message': mime type image/webp is not supported}
+INFO:httpx:HTTP Request: POST https://ovvvlixflveehlbikjxu.supabase.co/storage/v1/object/user_pictures/entries/4fdc43de777b4ed1965fe3c9e2957def.webp "HTTP/2 400 Bad Request"
+ERROR:root:Supabase upload failed
+Traceback (most recent call last):
+  File "/home/naia/Downloads/vlog_app_dura/venv/lib/python3.12/site-packages/storage3/_sync/file_api.py", line 81, in _request
+    response.raise_for_status()
+  File "/home/naia/Downloads/vlog_app_dura/venv/lib/python3.12/site-packages/httpx/_models.py", line 829, in raise_for_status
+    raise HTTPStatusError(message, request=request, response=self)
+httpx.HTTPStatusError: Client error '400 Bad Request' for url 'https://ovvvlixflveehlbikjxu.supabase.co/storage/v1/object/user_pictures/entries/4fdc43de777b4ed1965fe3c9e2957def.webp'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/naia/Downloads/vlog_app_dura/backend/services/storage.py", line 40, in upload_image
+    storage.upload(
+  File "/home/naia/Downloads/vlog_app_dura/venv/lib/python3.12/site-packages/storage3/_sync/file_api.py", line 607, in upload
+    return self._upload_or_update("POST", path_parts, file, file_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/naia/Downloads/vlog_app_dura/venv/lib/python3.12/site-packages/storage3/_sync/file_api.py", line 572, in _upload_or_update
+    response = self._request(
+               ^^^^^^^^^^^^^^
+  File "/home/naia/Downloads/vlog_app_dura/venv/lib/python3.12/site-packages/storage3/_sync/file_api.py", line 85, in _request
+    raise StorageApiError(
+storage3.exceptions.StorageApiError: {'statusCode': 415, 'error': invalid_mime_type, 'message': mime type image/webp is not supported}
+INFO:httpx:HTTP Request: POST https://ovvvlixflveehlbikjxu.supabase.co/storage/v1/object/user_pictures/entries/a2dddeee645b42efaa0079955a1286d2.webp "HTTP/2 400 Bad Request"
+ERROR:root:Supabase upload failed
+Traceback (most recent call last):
+  File "/home/naia/Downloads/vlog_app_dura/venv/lib/python3.12/site-packages/storage3/_sync/file_api.py", line 81, in _request
+    response.raise_for_status()
+  File "/home/naia/Downloads/vlog_app_dura/venv/lib/python3.12/site-packages/httpx/_models.py", line 829, in raise_for_status
+    raise HTTPStatusError(message, request=request, response=self)
+httpx.HTTPStatusError: Client error '400 Bad Request' for url 'https://ovvvlixflveehlbikjxu.supabase.co/storage/v1/object/user_pictures/entries/a2dddeee645b42efaa0079955a1286d2.webp'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/naia/Downloads/vlog_app_dura/backend/services/storage.py", line 40, in upload_image
+    storage.upload(
+  File "/home/naia/Downloads/vlog_app_dura/venv/lib/python3.12/site-packages/storage3/_sync/file_api.py", line 607, in upload
+    return self._upload_or_update("POST", path_parts, file, file_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/naia/Downloads/vlog_app_dura/venv/lib/python3.12/site-packages/storage3/_sync/file_api.py", line 572, in _upload_or_update
+    response = self._request(
+               ^^^^^^^^^^^^^^
+  File "/home/naia/Downloads/vlog_app_dura/venv/lib/python3.12/site-packages/storage3/_sync/file_api.py", line 85, in _request
+    raise StorageApiError(
+storage3.exceptions.StorageApiError: {'statusCode': 415, 'error': invalid_mime_type, 'message': mime type image/webp is not supported}
+INFO:httpx:HTTP Request: POST https://ovvvlixflveehlbikjxu.supabase.co/storage/v1/object/user_pictures/entry_90f62f35fe564f77aa4c8fde0a6e8fb5.png "HTTP/2 200 OK"
+INFO:httpx:HTTP Request: POST https://ovvvlixflveehlbikjxu.supabase.co/storage/v1/object/user_pictures/31d8471ed74d4bfab68859dea9c2cba8.png "HTTP/2 200 OK"
+INFO:httpx:HTTP Request: POST https://ovvvlixflveehlbikjxu.supabase.co/storage/v1/object/user_pictures/entry_85cd37a5587144d38a5fcdcafefe8081.png "HTTP/2 200 OK"
+INFO:httpx:HTTP Request: POST https://ovvvlixflveehlbikjxu.supabase.co/storage/v1/object/user_pictures/caa7fee723b446cc8b2f9fd1c15451c6.png "HTTP/2 200 OK"
