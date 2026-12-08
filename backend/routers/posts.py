@@ -13,12 +13,13 @@ router = APIRouter()
 
 @router.get("/blogs/", response_model=list[blog_schema.Blog])
 def read_blogs(
-    skip: int = 0,
-    limit: int = 100,
-    current_user: models.User = Depends(get_current_user),
+    skip: int = 0,  # Pagination: number of records to skip
+    limit: int = 100,   # Pagination: maximum number of records to return
+    current_user: models.User = Depends(get_current_user),  
     db: Session = Depends(get_db),
 ):
     return (
+        # Query the database for blogs associated with the current user
         db.query(models.Blog)
         .join(models.user_blogs, models.Blog.id == models.user_blogs.c.blog_id)
         .filter(models.user_blogs.c.user_id == current_user.id)
@@ -35,6 +36,7 @@ def create_blog(
     db: Session = Depends(get_db),
 ):
     posted_today = (
+        # Check if the user has already posted a blog today
         db.query(models.user_blogs.c.blog_id)
         .filter(
             models.user_blogs.c.user_id == current_user.id,

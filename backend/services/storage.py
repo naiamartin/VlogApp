@@ -8,12 +8,12 @@ from supabase import create_client
 
 from backend.services.image_processing import MAX_SIZE
 
-_client = None  # created once, reused by every request
+client = None  # created once, reused by every request
 
 
-def _supabase():
-    global _client
-    if _client is None:
+def supabase():
+    global client
+    if client is None:
         url = os.getenv("SUPABASE_URL")
         key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
         if not url or not key:
@@ -21,8 +21,8 @@ def _supabase():
                 status_code=500,
                 detail="Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.",
             )
-        _client = create_client(url, key)
-    return _client
+        client = create_client(url, key)
+    return client
 
 
 def read_upload(picture: UploadFile) -> bytes:
@@ -33,13 +33,13 @@ def read_upload(picture: UploadFile) -> bytes:
 
 
 def upload_image(data: bytes, bucket: str, ext: str, content_type: str, prefix: str = "") -> str:
-    """Upload bytes and return the public URL."""
+    # Upload bytes and return the public URL
     path = f"{prefix}{uuid4().hex}.{ext}"
     try:
-        storage = _supabase().storage.from_(bucket)
+        storage = supabase().storage.from_(bucket)
         storage.upload(
             path, data,
-            file_options={"content-type": content_type, "upsert": "false"},
+            file_options={"content-type": content_type, "upsert": "false"}, 
         )
         return storage.get_public_url(path)
     except HTTPException:
@@ -54,11 +54,11 @@ def upload_image(data: bytes, bucket: str, ext: str, content_type: str, prefix: 
 
 
 def delete_image(bucket: str, url: str | None) -> None:
-    """Best effort: never raises (an orphan file is not worth an error)."""
+    # Best effort: never raises (an orphan file is not worth an error)
     if not url or f"/{bucket}/" not in url:
         return
     path = url.split(f"/{bucket}/", 1)[1].split("?")[0]
     try:
-        _supabase().storage.from_(bucket).remove([path])
+        supabase().storage.from_(bucket).remove([path])  # from_ is a method from the supabase client -> bucket connection
     except Exception:
         logging.exception("Could not remove old image %s", path)

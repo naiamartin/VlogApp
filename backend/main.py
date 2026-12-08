@@ -31,7 +31,7 @@ app.add_middleware(
 
 @app.get("/")
 def read_root():
-    return {"message": "Hello, Microservice!"}
+    return {"message": "App is running"}
 
 
 # Connect the endpoints defined in each router.

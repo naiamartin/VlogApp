@@ -6,7 +6,7 @@ from PIL import Image, ImageOps
 IMG_FORMATS = {"PNG", "JPEG", "WEBP", "JPG"}  # Allowed formats
 MAX_SIZE = 7 * 1024 * 1024  # 7 MB max to avoid DoS
 
-_session = None
+session = None
 
 INPUT_MAX = 1000    # px: size sent to the background remover (was 300 -> blurry)
 SUBJECT_MAX = 800   # px: every cut-out ends up this tall (or this wide)
@@ -45,17 +45,15 @@ def resize_image(img_bytes: bytes, size=(INPUT_MAX, INPUT_MAX)) -> bytes:
 
 
 def remove_background(img_bytes: bytes) -> bytes:
-    global _session
-    if _session is None:
-        _session = rembg.new_session("u2net")
-    return rembg.remove(img_bytes, session=_session)
+    global session
+    if session is None:
+        session = rembg.new_session("u2net")
+    return rembg.remove(img_bytes, session=session)
 
 
 def normalize_cutout(img_bytes: bytes) -> bytes:
-    """Crop a background-removed image tightly around the subject and scale
-    it to a standard size, so every avatar / OOTD has the same height no
-    matter how much empty space the original photo had. Returns a transparent
-    PNG (the format the Supabase bucket already accepts)."""
+    # Crops an image around the colored part (crops transparent part)
+    # to mantain avatars sizes similar
     with Image.open(io.BytesIO(img_bytes)) as img:
         img = img.convert("RGBA")
         # ignore nearly-transparent specks when looking for the subject
@@ -72,8 +70,7 @@ def normalize_cutout(img_bytes: bytes) -> bytes:
 
 
 def process_image(img_bytes: bytes) -> bytes:
-    """Avatar and OOTD: clean metadata -> resize -> remove background ->
-    tight crop + standard size. Final output is a transparent PNG."""
-    clean = clear_all_metadata(img_bytes)
-    small = resize_image(clean)          # resize before rembg: much faster
-    return normalize_cutout(remove_background(small))
+    # Process an image through all the steps
+    clean = clear_all_metadata(img_bytes)  # 1. clears metadata
+    small = resize_image(clean)  # 2. resize before rembg (much faster)
+    return normalize_cutout(remove_background(small))  # 3. normalize cutout for mantaining sizes

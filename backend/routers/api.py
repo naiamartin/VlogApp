@@ -15,8 +15,8 @@ from backend.services import storage
 from backend.services.image_processing import process_image
 
 PICTURE_BUCKET = os.getenv("SUPABASE_PICTURE_BUCKET", "user_pictures")
-# Entry photos live in the same (public) bucket (files named entry_<id>.png),
-# so no new bucket is needed.
+# Entry photos live in the same (public) bucket (files named entry_<id>.png)
+# so no new bucket is needed
 ENTRY_BUCKET = os.getenv("SUPABASE_ENTRY_BUCKET", PICTURE_BUCKET)
 
 router = APIRouter(prefix="/api", tags=["frontend API"])
@@ -60,7 +60,7 @@ def create_entry(
     current_user=Depends(get_logged_in_user),
     db: Session = Depends(get_db),
 ):
-    # One entry per user per day is also enforced by the database constraint.
+    # One entry per user per day is also enforced by the database constraint
     title = entry.title.strip()
     text = entry.text.strip()
     if not title or not text:
@@ -166,7 +166,7 @@ def update_my_picture(
     current_user=Depends(get_logged_in_user),
     db: Session = Depends(get_db),
 ):
-    # Same processing as registration (resize + background removal).
+    # Same processing as registration (resize + background removal)
     try:
         processed = process_image(storage.read_upload(picture))
     except (OSError, ValueError) as error:
@@ -183,7 +183,7 @@ def update_my_picture(
     return {**user_data(current_user), "email": current_user.email}
 
 
-def _own_entry(db: Session, user_id: int, blog_id: int):
+def own_entry(db: Session, user_id: int, blog_id: int):
     row = (
         db.query(models.Blog, models.user_blogs.c.entry_date)
         .join(models.user_blogs, models.Blog.id == models.user_blogs.c.blog_id)
@@ -205,8 +205,9 @@ def edit_entry(
     current_user=Depends(get_logged_in_user),
     db: Session = Depends(get_db),
 ):
-    blog, entry_date = _own_entry(db, current_user.id, blog_id)
+    blog, entry_date = own_entry(db, current_user.id, blog_id)
     if entry_date != date.today():
+        # Check if the entry was written today, otherwise it can't be edited
         raise HTTPException(
             status_code=403,
             detail="An entry can only be edited on the day it was written.",
@@ -225,10 +226,10 @@ def edit_entry(
 @router.delete("/entries/{blog_id}")
 def delete_entry(
     blog_id: int,
-    current_user=Depends(get_logged_in_user),
+    current_user=Depends(get_logged_in_user),  # Only the owner can delete an entry
     db: Session = Depends(get_db),
 ):
-    blog, _ = _own_entry(db, current_user.id, blog_id)
+    blog, _ = own_entry(db, current_user.id, blog_id)
     picture_url = blog.picture
     db.execute(models.user_blogs.delete().where(models.user_blogs.c.blog_id == blog_id))
     db.delete(blog)
@@ -244,7 +245,7 @@ def add_entry_picture(
     current_user=Depends(get_logged_in_user),
     db: Session = Depends(get_db),
 ):
-    # Only the owner can attach a photo to an entry.
+    # Only the owner can attach a photo to an entry
     owns_entry = (
         db.query(models.user_blogs.c.blog_id)
         .filter(
@@ -257,8 +258,7 @@ def add_entry_picture(
         raise HTTPException(status_code=404, detail="Entry not found.")
 
     try:
-        # Same as the avatar: background removed + tight crop, so the OOTD
-        # looks like another avatar wearing that day's outfit.
+        # the optional OOTD or default avatar
         processed = process_image(storage.read_upload(picture))
     except (OSError, ValueError) as error:
         raise HTTPException(
@@ -293,7 +293,7 @@ def _library(db: Session, user_id: int):
     if user is None:
         raise HTTPException(status_code=404, detail="User not found.")
 
-    # The shelf only needs id, title and date: do not send every entry's text.
+    # The shelf only needs id, title and date: do not send every entry's text
     rows = (
         db.query(models.Blog.id, models.Blog.title, models.user_blogs.c.entry_date)
         .join(models.user_blogs, models.Blog.id == models.user_blogs.c.blog_id)
@@ -304,14 +304,14 @@ def _library(db: Session, user_id: int):
     return {
         "user": user_data(user),
         "entries": [
-            {"id": id_, "title": title, "entry_date": entry_date.isoformat()}
+            {"id": id_, "title": title, "entry_date": entry_date.isoformat()}  # isoformat() is needed for JSON serialization
             for id_, title, entry_date in rows
         ],
     }
 
 
-# One request gives the page everything it needs (profile + shelf).
-# "me" must be declared before the {user_id} route.
+# One request gives the page everything it needs (profile + shelf)
+# "me" must be declared before the {user_id} route
 @router.get("/users/me/library")
 def read_my_library(
     current_user=Depends(get_logged_in_user),
@@ -323,7 +323,7 @@ def read_my_library(
 @router.get("/users/{user_id}/library")
 def read_user_library(
     user_id: int,
-    current_user=Depends(get_logged_in_user),
+    current_user=Depends(get_logged_in_user),  # Only logged-in users can see other users' libraries
     db: Session = Depends(get_db),
 ):
     return _library(db, user_id)
@@ -351,7 +351,7 @@ def read_user_blogs(
     if user is None:
         raise HTTPException(status_code=404, detail="User not found.")
 
-    # entry_date belongs to the user_blogs relationship table, not Blog.
+    # entry_date belongs to the user_blogs relationship table not Blog
     entries = (
         db.query(models.Blog, models.user_blogs.c.entry_date)
         .join(models.user_blogs, models.Blog.id == models.user_blogs.c.blog_id)

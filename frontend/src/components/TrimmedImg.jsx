@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 // Avatars uploaded before the backend started cropping them still have a big
 // transparent margin, so the person looks small. This crops that margin in the
 // browser (once per picture) so everybody is shown at the same size.
+
 const cache = new Map(); // url -> trimmed data URL (or the original url)
 
 function trim(url) {
@@ -50,7 +51,7 @@ function trim(url) {
   });
 }
 
-// Same props as <img>. Renders nothing until the crop is ready (no flicker).
+// Same props as <img> renders nothing until the crop is ready
 export default function TrimmedImg({ src, onError, style, ...rest }) {
   const [shown, setShown] = useState(() => cache.get(src) || null);
 

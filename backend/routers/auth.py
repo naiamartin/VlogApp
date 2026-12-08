@@ -2,15 +2,8 @@ import logging
 import os
 from uuid import uuid4
 
-from fastapi import (
-    APIRouter,
-    Depends,
-    File,
-    Form,
-    HTTPException,
-    Request,
-    UploadFile,
-)
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+
 from pydantic import EmailStr
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -66,7 +59,7 @@ def register(
     if not username:
         raise HTTPException(
             status_code=422,
-            detail="Username cannot be blank.",
+            detail="Username can't be blank.",
         )
 
     existing_user = (
@@ -83,8 +76,10 @@ def register(
             detail="That username or email is already registered.",
         )
 
+    # Supabase credentials are needed to upload the profile picture
     supabase_url = os.getenv("SUPABASE_URL")
     supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+
     if not supabase_url or not supabase_key:
         raise HTTPException(
             status_code=500,
@@ -106,7 +101,7 @@ def register(
             detail="Choose a valid PNG, JPEG, or WebP image.",
         ) from error
 
-    # Store a processed PNG and save its public URL on the user record.
+    # Store a processed PNG and save its public URL on the user record
     bucket = os.getenv("SUPABASE_PICTURE_BUCKET", "user_pictures")
     image_path = f"{uuid4().hex}.png"
     supabase = create_client(supabase_url, supabase_key)
@@ -115,9 +110,10 @@ def register(
         storage.upload(
             image_path,
             processed_image,
-            file_options={"content-type": "image/png", "upsert": "false"},
+            file_options={"content-type": "image/png", "upsert": "false"}, 
         )
         image_url = storage.get_public_url(image_path)
+
     except Exception as error:
         logging.exception("Supabase profile photo upload failed")
         raise HTTPException(
@@ -133,11 +129,13 @@ def register(
         is_admin=False,
     )
     db.add(user)
+
     try:
         db.commit()
     except IntegrityError as error:
         db.rollback()
         try:
+            # Remove the uploaded profile photo if the registration fails due to a duplicate username or email
             supabase.storage.from_(bucket).remove([image_path])
         except Exception:
             logging.exception(

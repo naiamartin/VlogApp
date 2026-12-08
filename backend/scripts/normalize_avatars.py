@@ -1,10 +1,3 @@
-"""One-off script: crop the avatars uploaded BEFORE the "same size for everyone"
-change (they still have empty margins around the person).
-
-Run once from the folder that contains `backend/`:
-    python -m backend.scripts.normalize_avatars
-New avatars (register / edit profile) are already normalised automatically.
-"""
 import httpx
 
 from backend import database, models
@@ -12,6 +5,10 @@ from backend.routers.api import PICTURE_BUCKET
 from backend.services import storage
 from backend.services.image_processing import normalize_cutout
 
+# This script normalizes user avatars by downloading the original images, 
+# processing them to ensure they are properly formatted, 
+# and then uploading the normalized images back to the storage bucket. 
+# It also handles errors, skipping users whose images can't be processed
 
 def main() -> None:
     db = database.SessionLocal()
