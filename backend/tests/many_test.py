@@ -26,7 +26,7 @@ def client(tmp_path_factory):
 
 # SMOKE TEST
 def test_read_root(client):
-    response = client.get("/")
+    response = client.get("/api/health")
     assert response.status_code == 200
     assert response.json() == {"message": "App is running"}
 

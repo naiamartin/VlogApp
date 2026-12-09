@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vlogapp"
+version = "0.1.0"
+requires-python = "==3.13"
+dependencies = [
+    "sqlalchemy",
+    "uvicorn",
+    "fastapi[standard]",
+    "pydantic",
+    "python-multipart",
+    "httpx",
+    "python-dotenv",
+    "psycopg[binary]",
+    "email-validator",
+    "itsdangerous",
+    "supabase",
+    "pwdlib[argon2]",
+    "Pillow",
+    "rembg[cpu]",
+]
+
+[project.optional-dependencies]
+test = [
+    "flake8",
+    "pytest",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["backend*"]
+
+[tool.fastapi]
+entrypoint = "backend.main:app"

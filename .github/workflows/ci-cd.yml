@@ -18,7 +18,8 @@ jobs:
 
       - name: Install dependencies
         run: 
-          pip install -r backend/requirements.txt
+          # Install dependencies for the backend (-e is for editable install)
+          pip install -e ".[test]"
 
       # Add when I've fixed linting issues
       # - name: Lint with flake8
@@ -41,7 +42,18 @@ jobs:
 
       - run: pip install "fastapi[standard]"
 
-      - run: fastapi deploy backend
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build React frontend
+        working-directory: frontend
+        run: |
+          npm ci  
+          npm run build
+
+      - run: fastapi deploy .
         env:
           FASTAPI_CLOUD_TOKEN: ${{ secrets.FASTAPI_CLOUD_TOKEN }}
           FASTAPI_CLOUD_APP_ID: ${{ secrets.FASTAPI_CLOUD_APP_ID }}

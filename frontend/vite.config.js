@@ -9,4 +9,8 @@ export default defineConfig({
       "/api": "http://localhost:8000",
     },
   },
+  build: {
+    outDir: "../backend/dist",
+    emptyOutDir: true,  // Clear the output directory before building
+  },
 });

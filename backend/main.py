@@ -29,13 +29,19 @@ app.add_middleware(
 )
 
 
-@app.get("/")
-def read_root():
+# Health check endpoint
+@app.get("/api/health")
+def health_check():
     return {"message": "App is running"}
 
 
-# Connect the endpoints defined in each router.
+# Connect API endpoints
 app.include_router(api.router)
 app.include_router(auth.router)
 app.include_router(profile.router)
 app.include_router(posts.router)
+
+
+# Serve React frontend
+frontend_dist = Path(__file__).resolve().parent / "dist"  
+app.frontend("/", directory=frontend_dist, check_dir=False)
