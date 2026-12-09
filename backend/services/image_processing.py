@@ -1,5 +1,5 @@
 import io
-# import rembg
+import rembg
 from PIL import Image, ImageOps
 
 
