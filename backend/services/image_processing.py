@@ -8,7 +8,7 @@ MAX_SIZE = 7 * 1024 * 1024  # 7 MB max to avoid DoS
 
 session = None
 
-INPUT_MAX = 1000    # px: size sent to the background remover (was 300 -> blurry)
+INPUT_MAX = 500    # px: size sent to the background remover (was 300 -> blurry)
 SUBJECT_MAX = 800   # px: every cut-out ends up this tall (or this wide)
 
 def clear_all_metadata(img_bytes: bytes):
