@@ -73,4 +73,5 @@ def process_image(img_bytes: bytes) -> bytes:
     # Process an image through all the steps
     clean = clear_all_metadata(img_bytes)  # 1. clears metadata
     small = resize_image(clean)  # 2. resize before rembg (much faster)
-    return normalize_cutout(remove_background(small))  # 3. normalize cutout for mantaining sizes
+    #return normalize_cutout(remove_background(small))  3. normalize cutout for mantaining sizes
+    return normalize_cutout(small)
