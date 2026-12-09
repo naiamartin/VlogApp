@@ -44,11 +44,11 @@ def resize_image(img_bytes: bytes, size=(INPUT_MAX, INPUT_MAX)) -> bytes:
         return out.getvalue()
 
 
-#def remove_background(img_bytes: bytes) -> bytes:
- #   global session
-  #  if session is None:
-   #     session = rembg.new_session("u2net")
-    #return rembg.remove(img_bytes, session=session)
+def remove_background(img_bytes: bytes) -> bytes:
+    global session
+    if session is None:
+        session = rembg.new_session("u2netp")
+    return rembg.remove(img_bytes, session=session)
 
 
 def normalize_cutout(img_bytes: bytes) -> bytes:
@@ -73,5 +73,4 @@ def process_image(img_bytes: bytes) -> bytes:
     # Process an image through all the steps
     clean = clear_all_metadata(img_bytes)  # 1. clears metadata
     small = resize_image(clean)  # 2. resize before rembg (much faster)
-    #return normalize_cutout(remove_background(small))  3. normalize cutout for mantaining sizes
-    return normalize_cutout(small)
+    return normalize_cutout(remove_background(small))  # 3. normalize cutout for mantaining sizes
