@@ -1,12 +1,12 @@
 import io
-import rembg
+import httpx
+import os
 from PIL import Image, ImageOps
 
 
 IMG_FORMATS = {"PNG", "JPEG", "WEBP", "JPG"}  # Allowed formats
 MAX_SIZE = 7 * 1024 * 1024  # 7 MB max to avoid DoS
 
-session = None
 
 INPUT_MAX = 500    # px: size sent to the background remover (was 300 -> blurry)
 SUBJECT_MAX = 800   # px: every cut-out ends up this tall (or this wide)
@@ -45,10 +45,29 @@ def resize_image(img_bytes: bytes, size=(INPUT_MAX, INPUT_MAX)) -> bytes:
 
 
 def remove_background(img_bytes: bytes) -> bytes:
-    global session
-    if session is None:
-        session = rembg.new_session("u2netp")
-    return rembg.remove(img_bytes, session=session)
+    response = httpx.post(
+        "https://api.cutoutlabs.com/v1.0/removebg",
+        headers={
+            "X-Api-Key": os.environ["CUTOUTLABS_API_KEY"]
+        },
+        files={
+            "image_file": (
+                "avatar.png",
+                img_bytes,
+                "image/png"
+            )
+        },
+        data={
+            "size":"auto",
+            "format": "png"
+        },
+        timeout=60.0
+    )
+
+    response.raise_for_status()
+
+    # The API returns the processed PNG directly
+    return response.content
 
 
 def normalize_cutout(img_bytes: bytes) -> bytes:
