@@ -1,5 +1,5 @@
 import io
-import rembg
+# import rembg
 from PIL import Image, ImageOps
 
 
@@ -44,11 +44,11 @@ def resize_image(img_bytes: bytes, size=(INPUT_MAX, INPUT_MAX)) -> bytes:
         return out.getvalue()
 
 
-def remove_background(img_bytes: bytes) -> bytes:
-    global session
-    if session is None:
-        session = rembg.new_session("u2net")
-    return rembg.remove(img_bytes, session=session)
+#def remove_background(img_bytes: bytes) -> bytes:
+ #   global session
+  #  if session is None:
+   #     session = rembg.new_session("u2net")
+    #return rembg.remove(img_bytes, session=session)
 
 
 def normalize_cutout(img_bytes: bytes) -> bytes:
