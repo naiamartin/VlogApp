@@ -18,7 +18,6 @@ jobs:
 
       - name: Install dependencies
         run: |
-          # Install dependencies for the backend (-e is for editable install)
           pip install -e ".[test]"
 
       # Add when I've fixed linting issues
@@ -53,7 +52,8 @@ jobs:
           npm ci  
           npm run build
 
-      - run: fastapi deploy .
+      - name: Deploy to FastAPI Cloud
+        run: fastapi deploy
         env:
           FASTAPI_CLOUD_TOKEN: ${{ secrets.FASTAPI_CLOUD_TOKEN }}
           FASTAPI_CLOUD_APP_ID: ${{ secrets.FASTAPI_CLOUD_APP_ID }}
