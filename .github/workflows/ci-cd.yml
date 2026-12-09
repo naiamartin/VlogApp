@@ -40,7 +40,7 @@ jobs:
         with:
           python-version: "3.13"
 
-      - run: pip install "fastapi[standard]"
+      - run: pip install .
 
       - name: Install Node.js
         uses: actions/setup-node@v4
