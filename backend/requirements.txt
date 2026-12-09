@@ -1,6 +1,7 @@
 sqlalchemy
 uvicorn
 FastAPI
+fastapi[standard]
 pydantic
 python-multipart
 httpx2

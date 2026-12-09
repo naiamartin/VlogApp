@@ -1,0 +1,47 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: 
+          pip install -r backend/requirements.txt
+
+      # Add when I've fixed linting issues
+      # - name: Lint with flake8
+      #  run: flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Run tests with pytest
+        run: python -m pytest -vv backend/tests/
+
+  deploy:
+    # Only deploys when the tests passed and only from main
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - run: pip install "fastapi[standard]"
+
+      - run: fastapi deploy backend
+        env:
+          FASTAPI_CLOUD_TOKEN: ${{ secrets.FASTAPI_CLOUD_TOKEN }}
+          FASTAPI_CLOUD_APP_ID: ${{ secrets.FASTAPI_CLOUD_APP_ID }}
