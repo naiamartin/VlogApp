@@ -42,6 +42,6 @@ app.include_router(profile.router)
 app.include_router(posts.router)
 
 
-# Serve React frontend
+# Serve React frontend.
 frontend_dist = Path(__file__).resolve().parent / "dist"  
 app.frontend("/", directory=frontend_dist, check_dir=False)
