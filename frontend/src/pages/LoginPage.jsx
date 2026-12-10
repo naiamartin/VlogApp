@@ -28,8 +28,11 @@ export default function LoginPage() {
     <main className="stage plain form-stage">
       <section className="auth-card">
         <h1>Log in</h1>
-        {searchParams.get("registered") && (
-          <p className="auth-success">Account created. Please log in.</p>
+        {searchParams.get("check_email") && (
+          <p className="auth-success">Account created. Confirm your email, then log in.</p>
+        )}
+        {searchParams.get("confirmed") && (
+          <p className="auth-success">Email confirmed. Log in now. </p>
         )}
         {error && <p className="auth-error">{error}</p>}
 

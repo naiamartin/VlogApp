@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
 from backend import database, models
-from backend.routers import api, auth, posts, profile
+from backend.routers import api, auth, posts
 
 logging.basicConfig(
     filename=Path(__file__).resolve().parent.parent / "server.log",
@@ -38,7 +38,6 @@ def health_check():
 # Connect API endpoints
 app.include_router(api.router)
 app.include_router(auth.router)
-app.include_router(profile.router)
 app.include_router(posts.router)
 
 

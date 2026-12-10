@@ -1,19 +1,19 @@
 import logging
 import os
-from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 
 from pydantic import EmailStr
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from supabase import create_client
+from supabase import create_client, AuthApiError
+from supabase.client import ClientOptions
 
 from backend import models
 from backend.database import get_db
-from backend.routers.api import user_data
-from backend.security import password_hash
-from backend.services.image_processing import MAX_SIZE, process_image
+from backend.routers.api import PICTURE_BUCKET, user_data
+from backend.services import storage
+from backend.services.image_processing import process_image
 
 router = APIRouter(prefix="/api/auth", tags=["authentication"])
 
@@ -30,11 +30,20 @@ def login(
         .filter(models.User.username == username)
         .first()
     )
-    if user is None or not password_hash.verify(password, user.password_hash):
+    if user is None:
         raise HTTPException(
             status_code=401,
             detail="Username or password is incorrect.",
         )
+    try:
+        auth_client().auth.sign_in_with_password({"email": user.email, "password": password})
+    except AuthApiError as error:
+        if error.code == "email_not_confirmed":
+            raise HTTPException(
+                status_code=403,
+                detail="Please confirm your email first. Check your inbox.",
+            ) from error
+        raise HTTPException(status_code=401, detail="Username or password is incorrect.") from error
 
     request.session.clear()
     request.session["user_id"] = user.id
@@ -76,25 +85,8 @@ def register(
             detail="That username or email is already registered.",
         )
 
-    # Supabase credentials are needed to upload the profile picture
-    supabase_url = os.getenv("SUPABASE_URL")
-    supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
-
-    if not supabase_url or not supabase_key:
-        raise HTTPException(
-            status_code=500,
-            detail="Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.",
-        )
-
-    image_bytes = picture.file.read(MAX_SIZE + 1)
-    if len(image_bytes) > MAX_SIZE:
-        raise HTTPException(
-            status_code=400,
-            detail="Choose an image smaller than 7 MB.",
-        )
-
     try:
-        processed_image = process_image(image_bytes)
+        processed_image = process_image(storage.read_upload(picture))
     except (OSError, ValueError) as error:
         raise HTTPException(
             status_code=400,
@@ -102,58 +94,54 @@ def register(
         ) from error
 
     # Store a processed PNG and save its public URL on the user record
-    bucket = os.getenv("SUPABASE_PICTURE_BUCKET", "user_pictures")
-    image_path = f"{uuid4().hex}.png"
-    supabase = create_client(supabase_url, supabase_key)
-    try:
-        storage = supabase.storage.from_(bucket)
-        storage.upload(
-            image_path,
-            processed_image,
-            file_options={"content-type": "image/png", "upsert": "false"}, 
-        )
-        image_url = storage.get_public_url(image_path)
+    image_url = storage.upload_image(processed_image, PICTURE_BUCKET, "png", "image/png")
 
-    except Exception as error:
-        logging.exception("Supabase profile photo upload failed")
-        raise HTTPException(
-            status_code=502,
-            detail="The photo could not be uploaded. Please try again.",
-        ) from error
+    # Create the account in Supabase Auth, which sends the confirmation email
+    site_url = os.getenv("SITE_URL", "http://localhost:5173")
+    try:
+        result = auth_client().auth.sign_up({
+            "email": email,
+            "password": password,
+            "options": {"email_redirect_to": f"{site_url}/login?confirmed=true"},
+        })
+    except AuthApiError as error:
+        storage.delete_image(PICTURE_BUCKET, image_url)
+        raise HTTPException(status_code=400, detail=error.message) from error
 
     user = models.User(
         email=email,
         username=username,
         picture=image_url,
-        password_hash=password_hash.hash(password),
+        auth_id=result.user.id,
         is_admin=False,
     )
     db.add(user)
 
     try:
         db.commit()
-    except IntegrityError as error:
+    except Exception as error:
         db.rollback()
+        # Undo the photo upload and the Supabase account if saving the user fails
+        storage.delete_image(PICTURE_BUCKET, image_url)
         try:
-            # Remove the uploaded profile photo if the registration fails due to a duplicate username or email
-            supabase.storage.from_(bucket).remove([image_path])
+            storage.supabase().auth.admin.delete_user(result.user.id)
         except Exception:
-            logging.exception(
-                "Could not remove profile photo after registration failed"
-            )
-        raise HTTPException(
-            status_code=409,
-            detail="That username or email is already registered.",
-        ) from error
-    except Exception:
-        db.rollback()
-        try:
-            supabase.storage.from_(bucket).remove([image_path])
-        except Exception:
-            logging.exception(
-                "Could not remove profile photo after registration failed"
-            )
+            logging.exception("Could not delete Supabase user after failed registration")
+        if isinstance(error, IntegrityError):
+            raise HTTPException(
+                status_code=409,
+                detail="That username or email is already registered.",
+            ) from error
         raise
 
     db.refresh(user)
     return user_data(user)
+
+
+def auth_client():
+    # New client each request to avoid issues in shared user case
+    return create_client(
+        os.environ["SUPABASE_URL"],
+        os.environ["SUPABASE_PUBLISHABLE_KEY"],
+        options=ClientOptions(auto_refresh_token=False, persist_session=False),
+    )

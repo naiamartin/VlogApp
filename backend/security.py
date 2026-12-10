@@ -1,12 +1,8 @@
 from fastapi import Depends, HTTPException, Request
-from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
 
 from backend import models
 from backend.database import get_db
-
-password_hash = PasswordHash.recommended()
-
 
 def get_current_user(
     request: Request,

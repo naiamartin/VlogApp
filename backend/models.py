@@ -23,8 +23,9 @@ class User(Base):
     # Pictures from the bucket user_pictures in supabase
     # pre-processed before upload with image_processing.py
     picture = Column(String, index=True)
-    email = Column(String, index=True)
-    password_hash = Column("hashed_password", String, nullable=False)
+    email = Column(String, index=True, unique=True)
+    # Id of the user in Supabase Auth (Supabase stores and checks the password)
+    auth_id = Column(String, unique=True, nullable=False)
 
 
 class Blog(Base):

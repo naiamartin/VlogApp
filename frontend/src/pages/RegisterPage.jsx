@@ -15,7 +15,7 @@ export default function RegisterPage() {
     try {
       const form = new FormData(event.currentTarget);
       await apiRequest("/auth/register", { method: "POST", body: form });
-      navigate("/login?registered=true");
+      navigate("/login?check_email=true");
     } catch (requestError) {
       setError(getErrorMessage(requestError));
     } finally {

@@ -18,7 +18,6 @@ dependencies = [
     "email-validator",
     "itsdangerous",
     "supabase",
-    "pwdlib[argon2]",
     "Pillow",
 ]
 

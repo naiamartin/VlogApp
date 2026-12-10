@@ -1,5 +1,6 @@
 from datetime import date
 
+import logging
 import os
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
@@ -10,7 +11,6 @@ from backend import models
 from backend.database import get_db
 from backend.schemas.blog import BlogCreate
 from backend.schemas.user import ProfileUpdate
-from backend.security import password_hash
 from backend.services import storage
 from backend.services.image_processing import process_image
 
@@ -143,10 +143,26 @@ def update_me(
             detail="That username or email is already registered.",
         )
 
+    # Email and password live in Supabase Auth, so update them there first
+    changes = {}
+    if updates.email != current_user.email:
+        changes["email"] = updates.email
+        changes["email_confirm"] = True
+    if updates.password:
+        changes["password"] = updates.password
+
+    if changes:
+        try:
+            storage.supabase().auth.admin.update_user_by_id(current_user.auth_id, changes)
+        except Exception as error:
+            logging.exception("Supabase user update failed")
+            raise HTTPException(
+                status_code=400,
+                detail="Could not update your email or password.",
+            ) from error
+
     current_user.username = updates.username
     current_user.email = updates.email
-    if updates.password:
-        current_user.password_hash = password_hash.hash(updates.password)
     try:
         db.commit()
     except IntegrityError as error:
